@@ -85,9 +85,8 @@ impl<'a> Parser<'a> {
                 let terms_string = join_arg.split_once(')').expect("Already checked existence").0;
 
                 if terms_string.split(',').any(|t| t.trim().is_empty()) {
-                    // write•join("hi",,,•"Jim")⏎ should be rendered as a Write
-                    // Cmd (I guess the CG parser fails due to consecutive
-                    // commas)
+                    // write•join("hi",,,•"Jim")⏎ should be a Write Cmd
+                    // (I guess the CG parser fails due to consecutive commas)
                     Some(Cmd::Write {
                         lines: vec![line.to_string()],
                         output_comment: Vec::new(),

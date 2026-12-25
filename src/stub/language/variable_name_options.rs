@@ -59,9 +59,8 @@ impl VariableNameOptions {
     /// keywords.
     fn escape_keywords(&self, variable_name: String) -> String {
         // This is language dependent:
-        // "string STRING" is valid cpp but "STRING : String" is not valid
-        // Pascal even though the keyword "string" is expected to be escaped in
-        // both languages.
+        // "string STRING" is valid cpp but "STRING : String" is invalid Pascal
+        // even though "string" should be escaped in both languages.
         let is_equal = if self.case_insensitive_keywords {
             str::eq_ignore_ascii_case
         } else {
@@ -93,8 +92,7 @@ impl VariableNameOptions {
 
                 // The word boundary seem to be non-lowercase characters in CG
                 // Therefore we take
-                // boundary characters + lowercase characters until next
-                // boundary
+                // boundary chars + lowercase chars until next boundary
                 let mut word_chars: Vec<char> =
                     char_iter.peeking_take_while(|c| !c.is_ascii_lowercase()).collect();
                 word_chars.extend(char_iter.peeking_take_while(|c| c.is_ascii_lowercase()));

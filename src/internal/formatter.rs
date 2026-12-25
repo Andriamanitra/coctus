@@ -110,8 +110,8 @@ fn paint_parts<'a>(text: &'a str, style_tag_pairs: &[(Style, &str, &str)]) -> Ve
     let mut buffer = String::new();
     let mut skip_until = 0;
     let mut num_warnings = 0;
-    let mut stack: Vec<(Style, &str)> = vec![]; // Stack of (pre_style,
-                                                // opening_tag)
+    // Stack of (pre_style, opening_tag)
+    let mut stack: Vec<(Style, &str)> = vec![];
 
     for (i, c) in text.char_indices() {
         // Skip formatting tags by not adding them to the buffer.
