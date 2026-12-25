@@ -12,7 +12,7 @@ Word = "UNUSED"
 [variable_name_options]
 casing = "snake_case"
 allow_uppercase_vars = false
-keywords = [
+reserved_words = [
     # https://docs.python.org/3/reference/lexical_analysis.html#keywords
     "False", "await", "else", "import", "pass",
     "None", "break", "except", "in", "raise",
