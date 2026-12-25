@@ -33,9 +33,10 @@ fn is_uppercase_string(string: &str) -> bool {
 
 impl VariableNameOptions {
     pub(in crate::stub) fn transform_variable_name(&self, variable_name: &str) -> String {
-        // CG has special treatment for variables with all uppercase identifiers.
-        // In most languages they remain uppercase regardless of variable format.
-        // In others (such as ruby where constants are uppercase) they get downcased.
+        // CG has special treatment for variables with all uppercase
+        // identifiers. In most languages they remain uppercase regardless of
+        // variable format. In others (such as ruby where constants are
+        // uppercase) they get downcased.
         let converted_variable_name = match is_uppercase_string(variable_name) {
             true if self.allow_uppercase_vars => variable_name.to_string(),
             true => variable_name.to_lowercase(),
@@ -58,8 +59,9 @@ impl VariableNameOptions {
     /// keywords.
     fn escape_keywords(&self, variable_name: String) -> String {
         // This is language dependent:
-        // "string STRING" is valid cpp but "STRING : String" is not valid Pascal
-        // even though the keyword "string" is expected to be escaped in both languages.
+        // "string STRING" is valid cpp but "STRING : String" is not valid
+        // Pascal even though the keyword "string" is expected to be escaped in
+        // both languages.
         let is_equal = if self.case_insensitive_keywords {
             str::eq_ignore_ascii_case
         } else {
@@ -91,7 +93,8 @@ impl VariableNameOptions {
 
                 // The word boundary seem to be non-lowercase characters in CG
                 // Therefore we take
-                // boundary characters + lowercase characters until next boundary
+                // boundary characters + lowercase characters until next
+                // boundary
                 let mut word_chars: Vec<char> =
                     char_iter.peeking_take_while(|c| !c.is_ascii_lowercase()).collect();
                 word_chars.extend(char_iter.peeking_take_while(|c| c.is_ascii_lowercase()));

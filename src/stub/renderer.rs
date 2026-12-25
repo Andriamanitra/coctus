@@ -25,8 +25,9 @@ impl Renderer {
     }
 
     pub(super) fn tera_render(&self, template_name: &str, context: &mut Context) -> String {
-        // Since these are (generally) shared across languages, it makes sense to
-        // store it in the "global" context instead of accepting it as parameters.
+        // Since these are (generally) shared across languages, it makes sense
+        // to store it in the "global" context instead of accepting it as
+        // parameters.
         let format_symbols = json!({
             "Bool": "%b",
             "Float": "%f",

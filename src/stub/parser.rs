@@ -21,9 +21,9 @@ impl<'a> Parser<'a> {
     fn new(stub: &'a str) -> Self {
         // .chain just adds an iterator to the end of another one,
         // iter::once creates an iterator out of a single element.
-        // Essentially this puts a "\n" at the end of each line so the parser can tell
-        // where the lines end. Unfortunately I cannot concat &strs which would
-        // have made this much simpler.
+        // Essentially this puts a "\n" at the end of each line so the parser
+        // can tell where the lines end. Unfortunately I cannot concat &strs
+        // which would have made this much simpler.
         let token_stream = stub.lines().flat_map(|line| line.split(' ').chain(iter::once("\n")));
         Self {
             token_stream: Box::new(token_stream),
@@ -85,8 +85,9 @@ impl<'a> Parser<'a> {
                 let terms_string = join_arg.split_once(')').expect("Already checked existence").0;
 
                 if terms_string.split(',').any(|t| t.trim().is_empty()) {
-                    // write•join("hi",,,•"Jim")⏎ should be rendered as a Write Cmd
-                    // (I guess the CG parser fails due to consecutive commas)
+                    // write•join("hi",,,•"Jim")⏎ should be rendered as a Write
+                    // Cmd (I guess the CG parser fails due to consecutive
+                    // commas)
                     Some(Cmd::Write {
                         lines: vec![line.to_string()],
                         output_comment: Vec::new(),

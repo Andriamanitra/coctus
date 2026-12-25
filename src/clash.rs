@@ -42,7 +42,8 @@ struct ClashVersion {
 struct ClashData {
     title: String,
 
-    // apparently some of these fields are missing in very old clashes, default to false
+    // apparently some of these fields are missing in very old clashes, default
+    // to false
     #[serde(default)]
     fastest: bool,
     #[serde(default)]
