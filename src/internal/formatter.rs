@@ -110,7 +110,8 @@ fn paint_parts<'a>(text: &'a str, style_tag_pairs: &[(Style, &str, &str)]) -> Ve
     let mut buffer = String::new();
     let mut skip_until = 0;
     let mut num_warnings = 0;
-    let mut stack: Vec<(Style, &str)> = vec![]; // Stack of (pre_style, opening_tag)
+    // Stack of (pre_style, opening_tag)
+    let mut stack: Vec<(Style, &str)> = vec![];
 
     for (i, c) in text.char_indices() {
         // Skip formatting tags by not adding them to the buffer.
@@ -134,8 +135,8 @@ fn paint_parts<'a>(text: &'a str, style_tag_pairs: &[(Style, &str, &str)]) -> Ve
                         skip_until = i + tag_close.len();
                         break
                     } else {
-                        // Closing tag doesn't match the opening tag: ignore it and treat it as a normal
-                        // character
+                        // Closing tag doesn't match the opening tag: ignore it
+                        // and treat it as a normal character
                         // For example: `a\n>>b` (ok), or <<a[[b>>c]] (invalid).
 
                         if num_warnings == 0 {
@@ -171,8 +172,8 @@ fn paint_parts<'a>(text: &'a str, style_tag_pairs: &[(Style, &str, &str)]) -> Ve
                     // Found a valid tag, skip it
                     skip_until = i + tag_open.len();
                 } else {
-                    // Opening tag that is never closed: ignore it and treat it as a normal
-                    // character
+                    // Opening tag that is never closed: ignore it and treat it
+                    // as a normal character
                     if num_warnings == 0 {
                         eprintln!(
                             "{} Bad formatting: ignoring {:?} that is never closed",

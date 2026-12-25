@@ -139,8 +139,8 @@ impl OutputStyle {
     }
 
     pub fn print_testcases(&self, clash: &Clash, selection: Vec<usize>) {
-        // Skips validators: -t 1 will print the example, -t 2 will print the second
-        // test (skipping validator 1)
+        // Skips validators: -t 1 will print the example, -t 2 will print the
+        // second test (skipping validator 1)
         for (idx, testcase) in clash.testcases().iter().filter(|t| !t.is_validator).enumerate() {
             if selection.contains(&idx) {
                 println!(
