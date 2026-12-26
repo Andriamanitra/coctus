@@ -1,4 +1,4 @@
-for (int i = 0; i < {{ count_var }}; i++) {
+for (int {{ index_ident }} = 0; {{ index_ident }} < {{ count_var }}; {{ index_ident }}++) {
 {%- for var in vars %}
     {%- set sym = format_symbols[var.var_type] -%}
     {%- set type_kw = type_tokens[var.var_type] -%}
