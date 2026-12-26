@@ -1,4 +1,4 @@
-use clashlib::stub;
+use coctuslib::stub;
 
 fn test_stub_builder(generator: &str, expected: &str) {
     let received = stub::generate("python", generator).unwrap().as_str().trim().to_string();
