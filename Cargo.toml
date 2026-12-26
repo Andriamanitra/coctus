@@ -20,7 +20,7 @@ include = [
 ]
 
 [lib]
-name = "clashlib"
+name = "coctuslib"
 path = "src/lib.rs"
 
 [dependencies]

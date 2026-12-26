@@ -15,8 +15,8 @@ use crate::clash::Testcase;
 /// # Examples
 ///
 /// ```
-/// use clashlib::clash::Testcase;
-/// use clashlib::solution::lazy_run;
+/// use coctuslib::clash::Testcase;
+/// use coctuslib::solution::lazy_run;
 ///
 /// let testcases = [
 ///     Testcase {

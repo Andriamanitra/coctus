@@ -1,6 +1,6 @@
 use ansi_term::{Color, Style};
-use clashlib::clash::{Clash, Testcase};
-use clashlib::solution::TestResult;
+use coctuslib::clash::{Clash, Testcase};
+use coctuslib::solution::TestResult;
 
 use super::formatter::show_whitespace;
 use super::lines_with_endings::LinesWithEndings;
