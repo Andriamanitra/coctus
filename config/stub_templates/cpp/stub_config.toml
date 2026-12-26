@@ -12,7 +12,7 @@ Word = "string"
 [variable_name_options]
 casing = "snake_case"
 allow_uppercase_vars = false
-keywords = [
+reserved_words = [
   "auto", "break", "case", "char",
   "const", "continue", "default", "do",
   "double", "else", "enum", "extern",

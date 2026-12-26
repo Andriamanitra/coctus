@@ -19,12 +19,12 @@ pub struct VariableNameOptions {
     casing: Casing,
     #[serde(default)]
     allow_uppercase_vars: bool,
-    keywords: Vec<String>,
-    /// Set to true if the casing of keywords does not matter in the language
-    /// (default=false). Used when determining if an identifier needs to be
-    /// renamed when generating a stub.
+    reserved_words: Vec<String>,
+    /// Set to true if the casing of reserved words does not matter in the
+    /// language (default=false). Used when determining if an identifier needs
+    /// to be renamed when generating a stub.
     #[serde(default)]
-    case_insensitive_keywords: bool,
+    case_insensitive_reserved_words: bool,
 }
 
 fn is_uppercase_string(string: &str) -> bool {
@@ -43,7 +43,7 @@ impl VariableNameOptions {
             false => self.convert(variable_name),
         };
 
-        self.escape_keywords(converted_variable_name)
+        self.escape_reserved_word(converted_variable_name)
     }
 
     pub(in crate::stub) fn transform_variable_command(&self, var: &VariableCommand) -> VariableCommand {
@@ -56,18 +56,18 @@ impl VariableNameOptions {
     }
 
     /// Escapes a variable name if it is contained in the vector of (disallowed)
-    /// keywords.
-    fn escape_keywords(&self, variable_name: String) -> String {
+    /// reserved words.
+    fn escape_reserved_word(&self, variable_name: String) -> String {
         // This is language dependent:
         // "string STRING" is valid cpp but "STRING : String" is invalid Pascal
         // even though "string" should be escaped in both languages.
-        let is_equal = if self.case_insensitive_keywords {
+        let is_equal = if self.case_insensitive_reserved_words {
             str::eq_ignore_ascii_case
         } else {
             <str as PartialEq>::eq
         };
 
-        if self.keywords.iter().any(|kw| is_equal(kw, &variable_name)) {
+        if self.reserved_words.iter().any(|rw| is_equal(rw, &variable_name)) {
             format!("_{variable_name}")
         } else {
             variable_name
@@ -156,28 +156,34 @@ mod tests {
     }
 
     #[test]
-    fn test_keywords_case_sensitive() {
+    fn test_reserved_words_case_sensitive() {
         let variable_name_options = VariableNameOptions {
             casing: Casing::SnakeCase,
             allow_uppercase_vars: true,
-            keywords: vec!["boolean".to_string()],
-            case_insensitive_keywords: false,
+            reserved_words: vec!["boolean".to_string()],
+            case_insensitive_reserved_words: false,
         };
 
         // Does not change Boolean into _Boolean
-        assert_eq!(variable_name_options.escape_keywords("Boolean".to_string()), "Boolean".to_string());
+        assert_eq!(
+            variable_name_options.escape_reserved_word("Boolean".to_string()),
+            "Boolean".to_string()
+        );
     }
 
     #[test]
-    fn test_keywords_case_insensitive() {
+    fn test_reserved_words_case_insensitive() {
         let variable_name_options = VariableNameOptions {
             casing: Casing::SnakeCase,
             allow_uppercase_vars: true,
-            keywords: vec!["boolean".to_string()],
-            case_insensitive_keywords: true,
+            reserved_words: vec!["boolean".to_string()],
+            case_insensitive_reserved_words: true,
         };
 
         // Changes Boolean into _Boolean
-        assert_eq!(variable_name_options.escape_keywords("Boolean".to_string()), "_Boolean".to_string());
+        assert_eq!(
+            variable_name_options.escape_reserved_word("Boolean".to_string()),
+            "_Boolean".to_string()
+        );
     }
 }
