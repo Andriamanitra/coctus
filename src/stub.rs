@@ -29,7 +29,7 @@ pub fn generate_from_config(config: StubConfig, generator: &str) -> Result<Strin
 /// # Examples
 ///
 /// ```
-/// use clashlib::stub::generate;
+/// use coctuslib::stub::generate;
 ///
 /// let generator = "read anInt:int\nwrite solution";
 /// let stub_str = generate("python", generator).unwrap();

@@ -7,9 +7,9 @@ use std::str::FromStr;
 
 use anyhow::{anyhow, Context, Result};
 use clap::ArgMatches;
-use clashlib::clash::{Clash, PublicHandle, Testcase};
-use clashlib::stub::StubConfig;
-use clashlib::{solution, stub};
+use coctuslib::clash::{Clash, PublicHandle, Testcase};
+use coctuslib::stub::StubConfig;
+use coctuslib::{solution, stub};
 use directories::ProjectDirs;
 use internal::OutputStyle;
 use rand::seq::IteratorRandom;

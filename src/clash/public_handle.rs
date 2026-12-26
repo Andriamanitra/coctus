@@ -10,7 +10,7 @@ use serde::{Deserialize, Deserializer, Serialize};
 /// # Examples
 ///
 /// ```
-/// use clashlib::clash::PublicHandle;
+/// use coctuslib::clash::PublicHandle;
 /// use std::str::FromStr;
 ///
 /// let handle = PublicHandle::from_str("682102420fbce0fce95e0ee56095ea2b9924");
