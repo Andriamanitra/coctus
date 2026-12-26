@@ -20,7 +20,7 @@ Bool = "StrToInt"
 [variable_name_options]
 casing = "pascal_case"
 allow_uppercase_vars = false
-keywords = [
+reserved_words = [
   # Special CG variables. Inputs is a buffer-like variable used for parsing, 
   # and Answer is the name of the program.
   "inputs", "answer",
@@ -49,4 +49,4 @@ keywords = [
   "protected", "public", "published", "read", "register", "reintroduce",
   "safecall", "softfloat", "specialize", "stdcall", "virtual", "write"
 ]
-case_insensitive_keywords = true
+case_insensitive_reserved_words = true
