@@ -244,6 +244,15 @@ mod tests {
     }
 
     #[test]
+    fn test_nested_loopline_index() {
+        for lang in ["c", "cpp"] {
+            let received = generate(lang, "loop 2 loopline 3 x:int").unwrap();
+            assert!(received.contains("for (int i = 0; i < 2; i++)"));
+            assert!(received.contains("for (int j = 0; j < 3; j++)"));
+        }
+    }
+
+    #[test]
     fn test_reference_stub_ruby() {
         let received = generate("ruby", COMPLEX_REFERENCE_STUB).unwrap();
         let expected = indoc! { r##"
