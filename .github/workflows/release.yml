@@ -14,13 +14,17 @@ jobs:
         target: [x86_64-pc-windows-gnu, x86_64-unknown-linux-musl]
     steps:
       - uses: actions/checkout@master
+      # Keep the toolchain in sync with `rust-version` in Cargo.toml
+      - name: Read Rust version from Cargo.toml
+        id: rust
+        run: echo "version=$(grep -Po '^rust-version = "\K[^"]+' Cargo.toml)" >> "$GITHUB_OUTPUT"
       - name: Compile and release
         uses: rust-build/rust-build.action@v1.4.3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           RUSTTARGET: ${{ matrix.target }}
-          TOOLCHAIN_VERSION: stable
+          TOOLCHAIN_VERSION: ${{ steps.rust.outputs.version }}
   publish:
     name: publish on crates.io
     runs-on: ubuntu-latest
