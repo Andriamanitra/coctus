@@ -14,7 +14,7 @@
 {%- if single_type -%}
 
 {%- set_global type = vars[0].var_type -%}
-{{ type_tokens[type] }} {{ vars | map(attribute="ident") | join(sep=", ") }};
+{{ type_tokens[type] }} {{ [v.ident for v in vars] | join(sep=", ") }};
 {{ cin_msg }}; cin.ignore();
 
 {%- else %}

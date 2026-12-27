@@ -21,7 +21,8 @@ impl StubConfig {
         let toml_str = fs::read_to_string(toml_file)?;
         let language: Language = toml::from_str(&toml_str)?;
         let jinja_glob = dir.join("*.jinja");
-        let tera = Tera::new(jinja_glob.to_str().expect("language directory path should be valid utf8"))
+        let mut tera = Tera::new();
+        tera.load_from_glob(jinja_glob.to_str().expect("language directory path should be valid utf8"))
             .context("Failed to create Tera instance")?;
         Ok(Self { language, tera })
     }
