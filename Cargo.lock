@@ -253,7 +253,6 @@ dependencies = [
  "include_dir",
  "indoc",
  "itertools",
- "lazy_static",
  "rand",
  "regex",
  "serde",

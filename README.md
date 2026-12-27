@@ -34,7 +34,7 @@ Download the latest binary for your operating system from [releases](https://git
 
 ### (Option 3) Build from source (recommended for developers)
 
-This method requires `git` and a relatively recent (1.74.1+) version of the Rust toolchain.
+This method requires `git` and a relatively recent (1.80+) version of the Rust toolchain.
 ```
 $ git clone https://github.com/Andriamanitra/coctus
 $ cargo install --path=.
