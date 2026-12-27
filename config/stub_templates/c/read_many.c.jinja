@@ -13,21 +13,21 @@
     {%- set ref = "&" -%}
   {%- endif -%}
   {%- set var_ref = ref ~ var.ident -%}  
-  {%- set_global var_refs = var_refs | concat(with=var_ref) -%}
+  {%- set_global var_refs = [...var_refs, var_ref] -%}
   {%- set_global types = types ~ format_symbols[var.var_type] -%}
 {%- endfor -%}
 
 {%- if single_type -%}
 
 {%- set_global type = vars[0].var_type -%}
-{{ type_tokens[type] }} {{ vars | map(attribute="ident") | join(sep=", ") }};
+{{ type_tokens[type] }} {{ [v.ident for v in vars] | join(sep=", ") }};
 scanf("{{ types }}", {{ var_refs | join(sep=", ") }});
 
 {%- else %}
 
 {%- for var in vars -%}
 {%- if var.var_type == "String" or var.var_type == "Word" -%}
-  {%- set len = [var.max_length ~ " + 1"] -%}
+  {%- set len = "[" ~ var.max_length ~ " + 1]" -%}
 {%- else -%}
   {%- set len = "" -%}
 {%- endif -%}

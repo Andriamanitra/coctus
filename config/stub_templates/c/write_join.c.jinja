@@ -3,10 +3,10 @@
 {%- for term in terms -%}
   {# var_type is None when the term is a literal #}
   {%- if term.var_type -%}
-    {%- set_global term_refs = term_refs | concat(with=term.ident) -%}
-    {%- set_global types = types | concat(with=format_symbols[term.var_type]) -%}
+    {%- set_global term_refs = [...term_refs, term.ident] -%}
+    {%- set_global types = [...types, format_symbols[term.var_type]] -%}
   {%- else -%}
-    {%- set_global types = types | concat(with=term.ident) -%}
+    {%- set_global types = [...types, term.ident] -%}
   {%- endif -%}
 {%- endfor -%}
 

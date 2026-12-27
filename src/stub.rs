@@ -253,6 +253,15 @@ mod tests {
     }
 
     #[test]
+    fn test_c_char_array_length() {
+        let generator = "read a:string(5)\nread b:word(6) n:int\nloopline 2 c:word(7)";
+        let received = generate("c", generator).unwrap();
+        assert!(received.contains("char a[5 + 1];"));
+        assert!(received.contains("char b[6 + 1];"));
+        assert!(received.contains("char c[7 + 1];"));
+    }
+
+    #[test]
     fn test_reference_stub_ruby() {
         let received = generate("ruby", COMPLEX_REFERENCE_STUB).unwrap();
         let expected = indoc! { r##"

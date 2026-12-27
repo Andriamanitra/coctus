@@ -3,7 +3,7 @@
 {% endif -%}
 {% endfor -%}
 
-{{- vars | map(attribute="ident") | join(sep=", ") }} = gets.split
+{{- [v.ident for v in vars] | join(sep=", ") }} = gets.split
 
 {%- if single_type -%}
 
