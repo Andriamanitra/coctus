@@ -390,6 +390,9 @@ impl App {
         let handles = args
             .get_many::<PublicHandle>("PUBLIC_HANDLE")
             .with_context(|| "Should have many handles")?;
+        // `ring` builds much faster than ureq's default, `aws-lc-rs`
+        #[allow(deprecated)]
+        let _ = rustls::crypto::ring::default_provider().install_default();
         for handle in handles {
             let url = "https://www.codingame.com/services/Contribution/findContribution";
             let content = ureq::post(url)
