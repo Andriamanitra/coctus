@@ -14,13 +14,19 @@ jobs:
         target: [x86_64-pc-windows-gnu, x86_64-unknown-linux-musl]
     steps:
       - uses: actions/checkout@master
+      - name: Install C compilers
+        run: sudo apt-get update && sudo apt-get install -y musl-tools gcc-mingw-w64-x86-64
+      # Uses the Rust preinstalled on the runner, which is stable by default
       - name: Compile and release
-        uses: rust-build/rust-build.action@v1.4.3
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        uses: taiki-e/upload-rust-binary-action@v1
         with:
-          RUSTTARGET: ${{ matrix.target }}
-          TOOLCHAIN_VERSION: stable
+          bin: coctus
+          target: ${{ matrix.target }}
+          archive: $bin_$tag_$target
+          build-tool: cargo
+          tar: none
+          zip: all
+          checksum: sha256
   publish:
     name: publish on crates.io
     runs-on: ubuntu-latest
