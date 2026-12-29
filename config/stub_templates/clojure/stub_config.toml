@@ -14,7 +14,7 @@ Word = "NONE"
 [variable_name_options]
 casing = "kebab_case"
 allow_uppercase_vars = false
-keywords = [
+reserved_words = [
   "def", "fn", "let", "if", "do", "quote", "recur", "loop", "apply", "map",
   "conj", "println", "when", "or", "with-open", "cond", "vec", "for",
   "partition", "assoc", "into", "str", "nth", "merge", "into-array", "println",
@@ -25,4 +25,7 @@ keywords = [
   "mapv", "repeatedly", "deftype'", "identity", "get-in", "println", "definline",
   "class", "dec'", "quote", "defonce", "recur", "ref-set", "proxy-mappings", "assert", "assert-args",
   "defstruct", "throw", "throw-arity", "println", "recur", "reduced", "repeatedly",
+  # Used by the templates
+  "debug", "dotimes", "filter", "not-empty", "output", "print", "read-line",
+  "false", "nil", "true",
 ]

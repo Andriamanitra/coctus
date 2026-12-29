@@ -5,17 +5,17 @@
 {%- if vars_length == 1 -%}
 {%- set var = vars[0] -%}
 {%- if var.var_type == "String" or var.var_type == "Word" -%}
-  {%- set fn = "" -%}
+  {%- set values = clj_split -%}
 {%- else -%}
-  {%- set fn = "map #(" ~ type_tokens[var.var_type] ~ " %) " -%}
+  {%- set values = "(map #(" ~ type_tokens[var.var_type] ~ " %) " ~ clj_split ~ ")" -%}
 {%- endif -%}
 
 (doseq
-  [{{ var.ident }} ({{ fn }}{{ clj_split }})]
+  [{{ var.ident }} {{ values }}]
   ( ))
 {# MULTIPLE_TYPE #}
 {%- else -%}
-{%- set idents = vars | map(attribute="ident") | join(sep=" ") -%}
+{%- set idents = [v.ident for v in vars] | join(sep=" ") -%}
 {%- set idents = "[" ~ idents ~ "]" -%}
 
 {%- set_global fns = [] %}
@@ -25,7 +25,7 @@
   {%- else -%}
     {%- set fn = "(" ~ type_tokens[var.var_type] ~ " " ~ var.ident ~ ")" -%}
   {%- endif %}
-  {%- set_global fns = fns | concat(with=fn) -%}
+  {%- set_global fns = [...fns, fn] -%}
 {%- endfor -%}
 
 (doseq
