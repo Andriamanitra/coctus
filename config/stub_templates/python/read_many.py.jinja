@@ -1,4 +1,4 @@
-{%- set_global names = vars | map(attribute="ident") | join(sep=", ") -%}
+{%- set_global names = [v.ident for v in vars] | join(sep=", ") -%}
 
 {%- if single_type -%}
 

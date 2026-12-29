@@ -5,23 +5,18 @@ use tera::{Context, Tera};
 
 use super::{Cmd, JoinTerm, Language, Stub, StubConfig, VariableCommand};
 
-const ALPHABET: [char; 18] = [
+pub const ALPHABET: [char; 18] = [
     'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z',
 ];
 
-pub fn render_stub(config: StubConfig, stub: Stub) -> Result<String> {
-    let renderer = Renderer::new(config, stub)?;
-    Ok(renderer.render())
-}
-
-struct Renderer {
+pub struct Renderer {
+    pub(super) lang: Language,
     tera: Tera,
-    lang: Language,
     stub: Stub,
 }
 
 impl Renderer {
-    fn new(config: StubConfig, stub: Stub) -> Result<Renderer> {
+    pub(super) fn new(config: StubConfig, stub: Stub) -> Result<Renderer> {
         Ok(Self {
             lang: config.language,
             tera: config.tera,
@@ -29,9 +24,9 @@ impl Renderer {
         })
     }
 
-    fn tera_render(&self, template_name: &str, context: &mut Context) -> String {
-        // Since these are (generally) shared across languages, it makes sense to
-        // store it in the "global" context instead of accepting it as parameters.
+    pub(super) fn tera_render(&self, template_name: &str, context: &mut Context) -> String {
+        // These are (generally) shared across languages, so it makes sense to
+        // store them in the "global" context instead of passing as parameters.
         let format_symbols = json!({
             "Bool": "%b",
             "Float": "%f",
@@ -44,13 +39,16 @@ impl Renderer {
         });
         context.insert("format_symbols", &format_symbols);
 
+        context.insert("type_tokens", &self.lang.type_tokens);
+        context.insert("type_parsers", &self.lang.type_parsers);
+
         self.tera
             .render(&format!("{template_name}.{}.jinja", self.lang.source_file_ext), context)
             .with_context(|| format!("Failed to render {} template.", template_name))
             .unwrap()
     }
 
-    fn render(&self) -> String {
+    pub(super) fn render(&self) -> String {
         let mut context = Context::new();
 
         let code: String = self.stub.commands.iter().map(|cmd| self.render_command(cmd, 0)).collect();
@@ -62,7 +60,7 @@ impl Renderer {
         self.tera_render("main", &mut context)
     }
 
-    fn render_command(&self, cmd: &Cmd, nesting_depth: usize) -> String {
+    pub(super) fn render_command(&self, cmd: &Cmd, nesting_depth: usize) -> String {
         match cmd {
             Cmd::Read(vars) => self.render_read(vars, nesting_depth),
             Cmd::Write {
@@ -77,6 +75,7 @@ impl Renderer {
             Cmd::LoopLine { count_var, variables } => {
                 self.render_loopline(count_var, variables, nesting_depth)
             }
+            Cmd::External(cmd) => cmd.render(self),
         }
     }
 
@@ -104,7 +103,6 @@ impl Renderer {
             .collect();
 
         context.insert("terms", &terms);
-        context.insert("type_tokens", &self.lang.type_tokens);
         context.insert("output_comments", output_comments);
 
         self.tera_render("write_join", &mut context)
@@ -122,7 +120,6 @@ impl Renderer {
         let var = self.lang.variable_name_options.transform_variable_command(var);
 
         context.insert("var", &var);
-        context.insert("type_tokens", &self.lang.type_tokens);
 
         self.tera_render("read_one", &mut context)
     }
@@ -143,7 +140,6 @@ impl Renderer {
         let index_ident = ALPHABET[nesting_depth];
 
         context.insert("vars", &vars);
-        context.insert("type_tokens", &self.lang.type_tokens);
         context.insert("index_ident", &index_ident);
 
         self.tera_render("read_many", &mut context)
@@ -174,7 +170,6 @@ impl Renderer {
 
         context.insert("count_var", &cased_count_var);
         context.insert("vars", &vars);
-        context.insert("type_tokens", &self.lang.type_tokens);
         context.insert("index_ident", &index_ident);
 
         self.tera_render("loopline", &mut context)

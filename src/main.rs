@@ -1,3 +1,5 @@
+mod internal;
+
 use std::io::Read;
 use std::path::PathBuf;
 use std::process::Command;
@@ -5,11 +7,11 @@ use std::str::FromStr;
 
 use anyhow::{anyhow, Context, Result};
 use clap::ArgMatches;
-use clashlib::clash::{Clash, TestCase};
-use clashlib::outputstyle::OutputStyle;
-use clashlib::stub::StubConfig;
-use clashlib::{solution, stub};
+use coctuslib::clash::{Clash, PublicHandle, Testcase};
+use coctuslib::stub::StubConfig;
+use coctuslib::{solution, stub};
 use directories::ProjectDirs;
+use internal::OutputStyle;
 use rand::seq::IteratorRandom;
 
 fn command_from_argument(cmd_arg: Option<&String>) -> Result<Option<Command>> {
@@ -82,7 +84,7 @@ fn cli() -> clap::Command {
                         .value_parser(value_parser!(f64))
                         .default_value("5")
                 )
-                .arg(arg!(--"auto-advance" "automatically move on to next clash if all test cases pass"))
+                .arg(arg!(--"auto-advance" "automatically move on to next clash if all testcases pass"))
                 .arg(arg!(--"ignore-failures" "run all tests despite failures"))
                 .arg(
                     arg!(--"testcases" <TESTCASE_INDICES> "indices of the testcases to run (separated by commas)")
@@ -101,8 +103,8 @@ fn cli() -> clap::Command {
                         .value_parser(value_parser!(PublicHandle))
                 )
                 .after_help(
-                    "If a --build-command is specified, it will be executed once before running any of the test cases. \
-                    The --command is required and will be executed once per test case.\
+                    "If a --build-command is specified, it will be executed once before running any of the testcases. \
+                    The --command is required and will be executed once per testcase.\
                     \nIMPORTANT: The commands you provide will be executed without any sandboxing. Only run code you trust!"
                 )
         )
@@ -182,26 +184,6 @@ fn cli() -> clap::Command {
         )
 }
 
-#[derive(Debug, Clone)]
-struct PublicHandle(String);
-
-impl FromStr for PublicHandle {
-    type Err = anyhow::Error;
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        if s.chars().all(|ch| ch.is_ascii_hexdigit()) {
-            Ok(PublicHandle(String::from(s)))
-        } else {
-            Err(anyhow!("valid handles only contain characters 0-9 and a-f"))
-        }
-    }
-}
-
-impl std::fmt::Display for PublicHandle {
-    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        write!(f, "{}", self.0)
-    }
-}
-
 struct App {
     clash_dir: PathBuf,
     current_clash_file: PathBuf,
@@ -222,14 +204,6 @@ impl App {
         let content = std::fs::read_to_string(&self.current_clash_file)
             .with_context(|| format!("Unable to read {:?}", &self.current_clash_file))?;
         PublicHandle::from_str(&content)
-    }
-
-    fn build_stub_config(&self, args: &ArgMatches) -> Result<StubConfig> {
-        let lang_arg = args
-            .get_one::<String>("PROGRAMMING_LANGUAGE")
-            .context("Should have a programming language")?;
-
-        StubConfig::find_stub_config(lang_arg.as_str(), &self.stub_templates_dir)
     }
 
     fn clashes(&self) -> Result<std::fs::ReadDir> {
@@ -290,7 +264,7 @@ impl App {
         // --reverse flag
         if args.get_flag("reverse") {
             if clash.is_reverse() {
-                clash.print_reverse_mode(&ostyle);
+                ostyle.print_reverse_mode(&clash);
                 return Ok(())
             } else {
                 return Err(anyhow::Error::msg("The clash doesn't have a reverse mode"))
@@ -299,12 +273,12 @@ impl App {
 
         // If the clash is reverse only, print the headers and testcases.
         if clash.is_reverse_only() {
-            clash.print_reverse_mode(&ostyle);
-            return Ok(())
+            ostyle.print_reverse_mode(&clash);
+        } else {
+            ostyle.print_headers(&clash);
+            ostyle.print_statement(&clash);
         }
 
-        clash.print_headers(&ostyle);
-        clash.print_statement(&ostyle);
         Ok(())
     }
 
@@ -349,31 +323,40 @@ impl App {
             None => self.current_handle()?,
         };
 
-        let build_command = command_from_argument(args.get_one::<String>("build-command"))?;
-        solution::build(build_command)?;
+        if let Some(mut build_command) = command_from_argument(args.get_one::<String>("build-command"))? {
+            let build = build_command.output()?;
 
-        let run_command: Command = command_from_argument(args.get_one::<String>("command"))?
-            .expect("--command is required to run solution.");
+            if !build.status.success() {
+                if !build.stderr.is_empty() {
+                    println!("Build command STDERR:\n{}", String::from_utf8(build.stderr)?);
+                }
+                if !build.stdout.is_empty() {
+                    println!("Build command STDOUT:\n{}", String::from_utf8(build.stdout)?);
+                }
+                return Err(anyhow!("Build failed"))
+            }
+        }
 
-        let timeout_seconds: f64 = *args.get_one::<f64>("timeout").unwrap_or(&5.0);
+        let mut run_command = command_from_argument(args.get_one::<String>("command"))?
+            .expect("clap should ensure `run` can't be executed without a --command");
 
-        let timeout = std::time::Duration::from_micros(match timeout_seconds {
-            x if x.is_nan() => return Err(anyhow!("Timeout can't be NaN")),
-            x if x < 0.0 => return Err(anyhow!("Timeout can't be negative (use 0 for no timeout)")),
-            x if x == 0.0 => u64::MAX,
-            x => (1e6 * x) as u64,
-        });
+        let timeout = match *args.get_one::<f64>("timeout").unwrap_or(&5.0) {
+            secs if secs.is_nan() => return Err(anyhow!("Timeout can't be NaN")),
+            secs if secs < 0.0 => return Err(anyhow!("Timeout can't be negative (use 0 for no timeout)")),
+            secs if secs == 0.0 => std::time::Duration::MAX,
+            secs => std::time::Duration::from_micros((secs * 1e6) as u64),
+        };
 
         let all_testcases = self.read_clash(&handle)?.testcases().to_owned();
 
-        let testcases: Vec<&TestCase> = if let Some(testcase_indices) = args.get_many::<u64>("testcases") {
+        let testcases: Vec<&Testcase> = if let Some(testcase_indices) = args.get_many::<u64>("testcases") {
             testcase_indices.map(|idx| &all_testcases[(idx - 1) as usize]).collect()
         } else {
             all_testcases.iter().collect()
         };
 
         let num_tests = testcases.len();
-        let suite_run = solution::run(testcases, run_command, timeout);
+        let suite_run = solution::lazy_run(testcases, &mut run_command, &timeout);
 
         let ignore_failures = args.get_flag("ignore-failures");
         let show_whitespace = *args.get_one::<bool>("show-whitespace").unwrap_or(&false);
@@ -381,10 +364,10 @@ impl App {
 
         let mut num_passed = 0;
 
-        for test_run in suite_run {
-            test_run.print_result(&ostyle);
+        for (testcase, test_result) in suite_run {
+            ostyle.print_result(testcase, &test_result);
 
-            if test_run.is_successful() {
+            if test_result.is_success() {
                 num_passed += 1;
             } else if !ignore_failures {
                 break
@@ -408,13 +391,14 @@ impl App {
             .get_many::<PublicHandle>("PUBLIC_HANDLE")
             .with_context(|| "Should have many handles")?;
         for handle in handles {
-            let http = reqwest::blocking::Client::new();
-            let res = http
-                .post("https://www.codingame.com/services/Contribution/findContribution")
-                .body(format!(r#"["{}", true]"#, handle))
-                .header(reqwest::header::CONTENT_TYPE, "application/json")
-                .send()?;
-            let content = res.error_for_status()?.text()?;
+            let url = "https://www.codingame.com/services/Contribution/findContribution";
+            let req = ureq::post(url).content_type("application/json");
+            let content = match req.send(format!(r#"["{}", true]"#, handle)) {
+                Err(ureq::Error::StatusCode(code)) => {
+                    return Err(anyhow!("HTTP {} from {}", ureq::http::StatusCode::from_u16(code)?, url))
+                }
+                res => res?.body_mut().read_to_string()?,
+            };
             let clash_file_path = self.clash_dir.join(format!("{}.json", handle));
             std::fs::write(&clash_file_path, &content)?;
             println!("Saved clash {} as {}", &handle, &clash_file_path.display());
@@ -444,8 +428,8 @@ impl App {
                 Some(x) => x,
                 None => {
                     return Err(anyhow!(
-                    "Invalid testcase index {idx} (the current clash only has {num_testcases} test cases)"
-                ))
+                        "Invalid testcase index {idx} (the current clash only has {num_testcases} testcases)"
+                    ))
                 }
             };
 
@@ -455,13 +439,13 @@ impl App {
                 println!("{}", ostyle.secondary_title.paint("===== INPUT ======"));
             }
             if !only_out {
-                println!("{}", testcase.styled_input(&ostyle));
+                println!("{}", ostyle.styled_testcase_input(testcase));
             }
             if !(only_in || only_out) {
                 println!("{}", ostyle.secondary_title.paint("==== EXPECTED ===="));
             }
             if !only_in {
-                println!("{}", testcase.styled_output(&ostyle));
+                println!("{}", ostyle.styled_testcase_output(testcase));
             }
         }
 
@@ -469,7 +453,9 @@ impl App {
     }
 
     fn generate_stub(&self, args: &ArgMatches) -> Result<()> {
-        let config = self.build_stub_config(args)?;
+        let lang_arg = args
+            .get_one::<String>("PROGRAMMING_LANGUAGE")
+            .context("Should have a programming language")?;
 
         let stub_generator = match args.get_one::<PathBuf>("from-file") {
             Some(fname) if fname.to_str() == Some("-") => {
@@ -488,7 +474,18 @@ impl App {
             }
         };
 
-        let stub_string = stub::generate(config, &stub_generator)?;
+        // Language config files are stored in: (ordered by precedence)
+        // 1. The user config dir, where {CONF} is the OS dependent config
+        //    folder: `{CONF}/stub_templates/LANG/stub_config.toml`
+        // 2. This repo, embedded into the binary:
+        //    `config/stub_templates/LANG/stub_config.toml`
+        let lang_template_dir = self.stub_templates_dir.join(lang_arg);
+        let stub_string = if lang_template_dir.is_dir() {
+            let stub_config = StubConfig::read_from_dir(lang_template_dir)?;
+            stub::generate_from_config(stub_config, &stub_generator)?
+        } else {
+            stub::generate(lang_arg, &stub_generator)?
+        };
         println!("{stub_string}");
         Ok(())
     }

@@ -1,21 +1,21 @@
+use std::sync::LazyLock;
+
 use ansi_term::Style;
-use lazy_static::lazy_static;
 use regex::Regex;
 
-use crate::outputstyle::OutputStyle;
+use super::outputstyle::OutputStyle;
 
-// use lazy_static! to make sure regexes are only compiled once
-lazy_static! {
-    static ref RE_MONOSPACE: Regex = Regex::new(r"`([^`]*?)`").unwrap();
-    static ref RE_MONOSPACE_OLD: Regex = Regex::new(r"```([^`]*?)```").unwrap();
-    static ref RE_MONOSPACE_TRIM: Regex = Regex::new(r"\s*`(?: *\n)?([^`]+?)\n?`\s*").unwrap();
-    static ref RE_BACKTICK: Regex = Regex::new(r"(`[^`]+`)|([^`]+)").unwrap();
-    static ref RE_ALL_BUT_MONOSPACE: Regex =
-        Regex::new(r"\[\[((?s).*?)\]\]|\{\{((?s).*?)\}\}|<<((?s).*?)>>").unwrap();
-    static ref RE_SPACES: Regex = Regex::new(r" +").unwrap();
-    static ref RE_NONWHITESPACE: Regex = Regex::new(r"[^\r\n ]+").unwrap();
-    static ref RE_NEWLINES: Regex = Regex::new(r"\n\n\n+").unwrap();
-}
+// use LazyLock to make sure regexes are only compiled once
+static RE_MONOSPACE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"`([^`]*?)`").unwrap());
+static RE_MONOSPACE_OLD: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"```([^`]*?)```").unwrap());
+static RE_MONOSPACE_TRIM: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\s*`(?: *\n)?([^`]+?)\n?`\s*").unwrap());
+static RE_BACKTICK: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(`[^`]+`)|([^`]+)").unwrap());
+static RE_ALL_BUT_MONOSPACE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\[\[((?s).*?)\]\]|\{\{((?s).*?)\}\}|<<((?s).*?)>>").unwrap());
+static RE_SPACES: LazyLock<Regex> = LazyLock::new(|| Regex::new(r" +").unwrap());
+static RE_NONWHITESPACE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[^\r\n ]+").unwrap());
+static RE_NEWLINES: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\n\n\n+").unwrap());
 
 /// Formats `text` that contains CodinGame formatting into a string
 /// styled with ANSI terminal escape sequences. The supported formatting
@@ -110,7 +110,8 @@ fn paint_parts<'a>(text: &'a str, style_tag_pairs: &[(Style, &str, &str)]) -> Ve
     let mut buffer = String::new();
     let mut skip_until = 0;
     let mut num_warnings = 0;
-    let mut stack: Vec<(Style, &str)> = vec![]; // Stack of (pre_style, opening_tag)
+    // Stack of (pre_style, opening_tag)
+    let mut stack: Vec<(Style, &str)> = vec![];
 
     for (i, c) in text.char_indices() {
         // Skip formatting tags by not adding them to the buffer.
@@ -134,8 +135,8 @@ fn paint_parts<'a>(text: &'a str, style_tag_pairs: &[(Style, &str, &str)]) -> Ve
                         skip_until = i + tag_close.len();
                         break
                     } else {
-                        // Closing tag doesn't match the opening tag: ignore it and treat it as a normal
-                        // character
+                        // Closing tag doesn't match the opening tag: ignore it
+                        // and treat it as a normal character
                         // For example: `a\n>>b` (ok), or <<a[[b>>c]] (invalid).
 
                         if num_warnings == 0 {
@@ -171,8 +172,8 @@ fn paint_parts<'a>(text: &'a str, style_tag_pairs: &[(Style, &str, &str)]) -> Ve
                     // Found a valid tag, skip it
                     skip_until = i + tag_open.len();
                 } else {
-                    // Opening tag that is never closed: ignore it and treat it as a normal
-                    // character
+                    // Opening tag that is never closed: ignore it and treat it
+                    // as a normal character
                     if num_warnings == 0 {
                         eprintln!(
                             "{} Bad formatting: ignoring {:?} that is never closed",

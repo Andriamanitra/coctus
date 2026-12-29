@@ -1,17 +1,17 @@
+mod public_handle;
+mod testcase;
+
+pub use public_handle::PublicHandle;
 use serde::{Deserialize, Serialize};
+use testcase::deserialize_testcases;
+pub use testcase::Testcase;
 
-use crate::formatter::format_cg;
-use crate::outputstyle::OutputStyle;
-
-mod test_case;
-use test_case::deserialize_testcases;
-pub use test_case::TestCase;
-
+/// `Clash` represents a deserialized Clash of Code or I/O puzzle.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Clash {
     id: u32,
     #[serde(rename = "publicHandle")]
-    public_handle: String,
+    public_handle: PublicHandle,
     #[serde(rename = "lastVersion")]
     last_version: ClashVersion,
     #[serde(rename = "type")]
@@ -23,7 +23,7 @@ pub struct Clash {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
-pub enum PuzzleType {
+enum PuzzleType {
     #[serde(rename = "CLASHOFCODE")]
     Clash,
     #[serde(rename = "PUZZLE_INOUT")]
@@ -42,7 +42,7 @@ struct ClashVersion {
 struct ClashData {
     title: String,
 
-    // apparently some of these fields are missing in very old clashes, default to false
+    // some of these fields are missing in old clashes, default to false
     #[serde(default)]
     fastest: bool,
     #[serde(default)]
@@ -54,7 +54,7 @@ struct ClashData {
 
     #[serde(rename = "testCases")]
     #[serde(deserialize_with = "deserialize_testcases")]
-    testcases: Vec<TestCase>,
+    testcases: Vec<Testcase>,
 
     constraints: Option<String>,
     #[serde(rename = "stubGenerator")]
@@ -66,7 +66,7 @@ struct ClashData {
 }
 
 impl Clash {
-    pub fn testcases(&self) -> &Vec<TestCase> {
+    pub fn testcases(&self) -> &Vec<Testcase> {
         &self.last_version.data.testcases
     }
 
@@ -112,54 +112,5 @@ impl Clash {
 
     pub fn is_reverse_only(&self) -> bool {
         self.is_reverse() && !self.is_fastest() && !self.is_shortest()
-    }
-
-    pub fn print_headers(&self, ostyle: &OutputStyle) {
-        println!("{}\n", ostyle.title.paint(format!("=== {} ===", self.title())));
-        println!("{}\n", ostyle.link.paint(self.codingame_link()));
-    }
-
-    pub fn print_statement(&self, ostyle: &OutputStyle) {
-        println!("{}\n", format_cg(self.statement(), ostyle));
-        println!("{}\n{}\n", ostyle.title.paint("Input:"), format_cg(self.input_description(), ostyle));
-        println!(
-            "{}\n{}\n",
-            ostyle.title.paint("Output:"),
-            format_cg(self.output_description(), ostyle)
-        );
-        if let Some(constraints) = self.constraints() {
-            println!("{}\n{}\n", ostyle.title.paint("Constraints:"), format_cg(constraints, ostyle));
-        }
-
-        let example = self.testcases().first().expect("no test cases");
-        println!(
-            "{}\n{}\n{}\n{}",
-            ostyle.title.paint("Example:"),
-            example.styled_input(ostyle),
-            ostyle.title.paint("Expected output:"),
-            example.styled_output(ostyle),
-        );
-    }
-
-    pub fn print_testcases(&self, ostyle: &OutputStyle, selection: Vec<usize>) {
-        // Skips validators: -t 1 will print the example, -t 2 will print the second
-        // test (skipping validator 1)
-        for (idx, testcase) in self.testcases().iter().filter(|t| !t.is_validator).enumerate() {
-            if selection.contains(&idx) {
-                println!(
-                    "{}\n{}\n\n{}\n",
-                    testcase.styled_title(ostyle),
-                    testcase.styled_input(ostyle),
-                    testcase.styled_output(ostyle),
-                );
-            }
-        }
-    }
-
-    pub fn print_reverse_mode(&self, ostyle: &OutputStyle) {
-        self.print_headers(ostyle);
-        println!("{}\n", ostyle.title.paint("REVERSE!"));
-        let selection = (0..self.testcases().len()).collect::<Vec<usize>>();
-        self.print_testcases(ostyle, selection);
     }
 }
