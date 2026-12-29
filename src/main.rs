@@ -392,12 +392,13 @@ impl App {
             .with_context(|| "Should have many handles")?;
         for handle in handles {
             let url = "https://www.codingame.com/services/Contribution/findContribution";
-            let content = ureq::post(url)
-                .content_type("application/json")
-                .send(format!(r#"["{}", true]"#, handle))
-                .with_context(|| format!("Request to {url} failed"))?
-                .body_mut()
-                .read_to_string()?;
+            let req = ureq::post(url).content_type("application/json");
+            let content = match req.send(format!(r#"["{}", true]"#, handle)) {
+                Err(ureq::Error::StatusCode(code)) => {
+                    return Err(anyhow!("HTTP {} from {}", ureq::http::StatusCode::from_u16(code)?, url))
+                }
+                res => res?.body_mut().read_to_string()?,
+            };
             let clash_file_path = self.clash_dir.join(format!("{}.json", handle));
             std::fs::write(&clash_file_path, &content)?;
             println!("Saved clash {} as {}", &handle, &clash_file_path.display());
