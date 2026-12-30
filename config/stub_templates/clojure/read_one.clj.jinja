@@ -5,6 +5,6 @@
   {%- set fn = "(" ~ type_tokens[var.var_type] ~ " (read-line))" -%}
 {%- endif -%}
 
-{%- if var.input_comment %}; {{ var.input_comment }}
+{%- if var.input_comment %};; {{ var.input_comment }}
 {% endif -%}
 {{ var.ident }} {{ fn }}

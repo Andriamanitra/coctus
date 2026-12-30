@@ -16,7 +16,7 @@ fn test_stub_summary() {
 ;; This is the statement
 
 (defn -main [& args]
-  (let [; An input comment over anInt
+  (let [;; An input comment over anInt
         an-int (Integer/parseInt (read-line))
         a-float (Float/parseFloat (read-line))
         long (Long/parseLong (read-line))
