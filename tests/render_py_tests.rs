@@ -1,13 +1,7 @@
-use coctuslib::stub;
+mod common;
 
 fn test_stub_builder(generator: &str, expected: &str) {
-    let received = stub::generate("python", generator).unwrap().as_str().trim().to_string();
-    let expected = expected.trim();
-
-    assert_eq!(expected.lines().count(), received.lines().count());
-    for (r, e) in expected.lines().zip(received.lines()) {
-        assert_eq!(r, e)
-    }
+    common::test_stub_builder("python", generator, expected);
 }
 
 #[test]
