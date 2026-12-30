@@ -4,19 +4,15 @@
 {# SINGLE_TYPE #}
 {%- if vars_length == 1 -%}
 {%- set var = vars[0] -%}
+{%- set binding = var.ident -%}
 {%- if var.var_type == "String" or var.var_type == "Word" -%}
   {%- set values = clj_split -%}
 {%- else -%}
   {%- set values = "(map #(" ~ type_tokens[var.var_type] ~ " %) " ~ clj_split ~ ")" -%}
 {%- endif -%}
-
-(doseq
-  [{{ var.ident }} {{ values }}]
-  ( ))
 {# MULTIPLE_TYPE #}
 {%- else -%}
-{%- set idents = [v.ident for v in vars] | join(sep=" ") -%}
-{%- set idents = "[" ~ idents ~ "]" -%}
+{%- set binding = "[" ~ [v.ident for v in vars] | join(sep=" ") ~ "]" -%}
 
 {%- set_global fns = [] %}
 {%- for var in vars %}
@@ -27,11 +23,9 @@
   {%- endif %}
   {%- set_global fns = [...fns, fn] -%}
 {%- endfor -%}
+{%- set parse = "(fn [" ~ binding ~ "] [" ~ fns | join(sep=" ") ~ "])" -%}
+{%- set values = "(map " ~ parse ~ " (partition " ~ vars_length ~ " " ~ clj_split ~ "))" -%}
+{%- endif -%}
 
-(doseq
-  [{{ idents }} (map (fn [{{ idents }}] [{{ fns | join(sep=" ") }}])
-  (partition {{ vars_length }} {{ clj_split }}))
-  ]
-  ( ))
-
-{%- endif %}
+(doseq [{{ binding }} {{ values }}]
+  ())

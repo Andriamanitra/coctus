@@ -15,12 +15,12 @@
 {%- endif -%}
 
 [{{ idents }}] {{ values }}
-{% else -%}
+{%- else -%}
 
 [{{ idents }}] {{ clj_split }}
-{% for var in vars -%}
-{%- if var.var_type != "String" and var.var_type != "Word" -%}
+{%- for var in vars -%}
+{%- if var.var_type != "String" and var.var_type != "Word" %}
 {{ var.ident }} ({{type_tokens[var.var_type]}} {{var.ident}})
-{% endif -%}
+{%- endif -%}
 {%- endfor -%}
-{% endif %}
+{%- endif %}

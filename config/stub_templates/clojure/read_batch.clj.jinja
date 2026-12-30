@@ -1,5 +1,10 @@
-(let [{% for line in read_lines %}{{line}}
-     {% endfor %}]
-  {% for line in nested_lines %}{{line}}
-  {% endfor %}
-  )
+(let [
+{%- for line in read_lines %}
+  {%- if not loop.first %}
+      {% endif %}{{ line }}
+{%- endfor %}]
+  {%- for line in nested_lines %}
+  {{ line }}
+  {%- else %}
+  ()
+  {%- endfor %})

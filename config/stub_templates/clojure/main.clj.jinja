@@ -4,12 +4,13 @@
 
 (defn output [msg] (println msg) (flush))
 (defn debug [msg] (binding [*out* *err*] (println msg) (flush)))
+{%- if statement %}
 {% for line in statement %}
 ;; {{ line }}
 {%- endfor %}
+{%- endif %}
 
 (defn -main [& args]
   {%- for line in code_lines %}
   {{ line }}
-  {%- endfor %}
-)
+  {%- endfor %})
