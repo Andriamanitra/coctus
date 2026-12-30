@@ -16,8 +16,6 @@ Int = "Integer/parseInt"
 Long = "Long/parseLong"
 Float = "Float/parseFloat"
 Bool = "not= \"0\""
-String = "NONE"
-Word = "NONE"
 
 [variable_name_options]
 casing = "kebab_case"
