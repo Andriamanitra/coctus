@@ -11,8 +11,7 @@ fn test_stub_summary() {
   (:require [clojure.string :as str])
   (:gen-class))
 
-(defn output [msg] (println msg) (flush))
-(defn debug [msg] (binding [*out* *err*] (println msg) (flush)))
+(defn debug [msg] (binding [*out* *err*] (println msg)))
 
 ;; This is the statement
 
@@ -49,11 +48,9 @@ fn test_stub_summary() {
     (doseq [[x f w] (map (fn [[x f w]] [(Integer/parseInt x) (Float/parseFloat f) w]) (partition 3 (filter #(not-empty %) (str/split (read-line) #" "))))]
       ())
     ;; An output comment
-    (output "result")
-    (print an-int a-float long boolean)
-    (output "")
-    (print a-word "literal" string)
-    (output "")))
+    (println "result")
+    (println an-int a-float long boolean)
+    (println a-word "literal" string)))
 "##;
 
     test_stub_builder(generator, expected);
