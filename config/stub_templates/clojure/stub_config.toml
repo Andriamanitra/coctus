@@ -1,3 +1,9 @@
+# Stubs are formatted like cljfmt. `()` marks where to write code in empty bodies.
+# CodinGame needs the namespace and -main: it does not run top-level code.
+# To run a solution locally:
+#   bb --classpath . -m Solution    (the file must be named Solution.clj)
+#   bb --init sol.clj -m Solution   (any file name)
+
 name = "clojure"
 source_file_ext = "clj"
 
