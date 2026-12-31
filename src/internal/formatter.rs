@@ -226,6 +226,18 @@ fn format_remove_excessive_newlines(text: &str) -> String {
     RE_NEWLINES.replace_all(text, |_: &regex::Captures| "\n\n").trim_end().to_string()
 }
 
+/// Replaces invisible control characters with visible symbols (NUL => ␀).
+pub fn show_control_chars(text: &str) -> String {
+    text.chars()
+        .map(|c| match c {
+            '\t' | '\n' | '\r' => c,
+            '\0'..='\x1f' => char::from_u32(0x2400 + c as u32).unwrap_or(c),
+            '\x7f' => '␡',
+            _ => c,
+        })
+        .collect()
+}
+
 /// 1. Replaces spaces with • and newlines with ⏎. Paints them with `ws_style`.
 /// 2. Paints the rest with `style`.
 pub fn show_whitespace(text: &str, style: &Style, ws_style: &Option<Style>) -> String {
@@ -263,6 +275,11 @@ fn nested_style(inner: &Style, outer: &Style) -> Style {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn control_chars_are_visible() {
+        assert_eq!(show_control_chars("1\0\x1b\x7f\t2\n"), "1␀␛␡\t2\n");
+    }
 
     #[test]
     fn trim_spaces_with_format() {

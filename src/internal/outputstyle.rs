@@ -2,7 +2,7 @@ use ansi_term::{Color, Style};
 use coctuslib::clash::{Clash, Testcase};
 use coctuslib::solution::TestResult;
 
-use super::formatter::show_whitespace;
+use super::formatter::{show_control_chars, show_whitespace};
 use super::lines_with_endings::LinesWithEndings;
 use crate::internal::formatter::format_cg;
 
@@ -175,8 +175,10 @@ impl OutputStyle {
             return
         }
 
-        let expected_lines = LinesWithEndings::from(&testcase.test_out);
-        let actual_lines = LinesWithEndings::from(stdout);
+        let expected = show_control_chars(&testcase.test_out);
+        let actual = show_control_chars(stdout);
+        let expected_lines = LinesWithEndings::from(&expected);
+        let actual_lines = LinesWithEndings::from(&actual);
 
         let mut missing_lines = 0;
         for either_or_both in expected_lines.zip_longest(actual_lines) {
