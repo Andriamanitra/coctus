@@ -235,8 +235,12 @@ impl OutputStyle {
                 self.print_failure(testcase, stdout, stderr);
             }
 
-            TestResult::RuntimeError { stdout, stderr } => {
-                println!("{} {}", self.error.paint("ERROR"), title);
+            TestResult::RuntimeError {
+                stdout,
+                stderr,
+                status,
+            } => {
+                println!("{} {} - {}", self.error.paint("ERROR"), title, status);
                 self.print_failure(testcase, stdout, stderr);
             }
 
