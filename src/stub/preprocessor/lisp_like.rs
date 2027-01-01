@@ -29,7 +29,8 @@ pub fn transform(stub: &mut Stub) {
             cmds.push(cmd)
         }
 
-        if !reads.is_empty() && (!is_read || old_commands.peek().is_none()) {
+        let next_is_read = matches!(old_commands.peek(), Some(Cmd::Read(_)));
+        if is_read && !next_is_read {
             let read_batch = ReadBatch {
                 line_readers: reads.drain(..).rev().collect(),
                 nested_cmds: cmds.drain(..).rev().collect(),

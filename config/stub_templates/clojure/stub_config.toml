@@ -1,0 +1,29 @@
+name = "clojure"
+source_file_ext = "clj"
+
+preprocessor = "lisp-like"
+
+[type_tokens]
+Int = "Integer/parseInt"
+Long = "Long/parseLong"
+Float = "Float/parseFloat"
+Bool = "not= \"0\""
+
+[variable_name_options]
+casing = "kebab_case"
+allow_uppercase_vars = false
+reserved_words = [
+  "def", "fn", "let", "if", "do", "quote", "recur", "loop", "apply", "map",
+  "conj", "print", "println", "when", "or", "with-open", "cond", "vec", "for",
+  "partition", "assoc", "into", "str", "nth", "merge", "into-array",
+  "require", "while", "and", "defn", "list", "name", "strcat", "as", "ref",
+  "condp", "import", "when-first", "inc", "dec", "doseq", "defmacro", "resolve",
+  "reify", "throw", "try", "catch", "new", "set", "type", "re-find",
+  "letfn", "proxy", "remove", "deftype", "keys", "defrecord", "sort", "flush",
+  "mapv", "repeatedly", "identity", "get-in", "definline",
+  "class", "defonce", "ref-set", "proxy-mappings", "assert", "assert-args",
+  "defstruct", "throw-arity", "reduced",
+  # Used by the templates
+  "debug", "dotimes", "filter", "not-empty", "read-line",
+  "false", "nil", "true",
+]
