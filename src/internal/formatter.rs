@@ -226,14 +226,23 @@ fn format_remove_excessive_newlines(text: &str) -> String {
     RE_NEWLINES.replace_all(text, |_: &regex::Captures| "\n\n").trim_end().to_string()
 }
 
-/// Replaces invisible control characters with visible symbols (NUL => ␀).
-pub fn show_control_chars(text: &str) -> String {
+/// Returns the visible symbol for an invisible control character (NUL => ␀).
+fn control_symbol(c: char) -> Option<char> {
+    match c {
+        '\t' | '\n' | '\r' => None,
+        '\0'..='\x1f' => char::from_u32(0x2400 + c as u32),
+        '\x7f' => Some('␡'),
+        _ => None,
+    }
+}
+
+/// Shows control characters and whitespace as visible symbols.
+pub fn show_invisible(text: &str, style: &Style, ws_style: &Option<Style>) -> String {
+    let symbol_style = ws_style.unwrap_or(*style);
     text.chars()
-        .map(|c| match c {
-            '\t' | '\n' | '\r' => c,
-            '\0'..='\x1f' => char::from_u32(0x2400 + c as u32).unwrap_or(c),
-            '\x7f' => '␡',
-            _ => c,
+        .map(|c| match control_symbol(c) {
+            Some(symbol) => symbol_style.paint(symbol.to_string()).to_string(),
+            None => show_whitespace(&c.to_string(), style, ws_style),
         })
         .collect()
 }
@@ -278,7 +287,8 @@ mod tests {
 
     #[test]
     fn control_chars_are_visible() {
-        assert_eq!(show_control_chars("1\0\x1b\x7f\t2\n"), "1␀␛␡\t2\n");
+        let plain = Style::default();
+        assert_eq!(show_invisible("1\0\x1b\x7f\t2\n", &plain, &None), "1␀␛␡\t2\n");
     }
 
     #[test]

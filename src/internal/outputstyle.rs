@@ -2,7 +2,7 @@ use ansi_term::{Color, Style};
 use coctuslib::clash::{Clash, Testcase};
 use coctuslib::solution::TestResult;
 
-use super::formatter::{show_control_chars, show_whitespace};
+use super::formatter::{show_invisible, show_whitespace};
 use super::lines_with_endings::LinesWithEndings;
 use crate::internal::formatter::format_cg;
 
@@ -175,16 +175,14 @@ impl OutputStyle {
             return
         }
 
-        let expected = show_control_chars(&testcase.test_out);
-        let actual = show_control_chars(stdout);
-        let expected_lines = LinesWithEndings::from(&expected);
-        let actual_lines = LinesWithEndings::from(&actual);
+        let expected_lines = LinesWithEndings::from(&testcase.test_out);
+        let actual_lines = LinesWithEndings::from(stdout);
 
         let mut missing_lines = 0;
         for either_or_both in expected_lines.zip_longest(actual_lines) {
             match either_or_both {
                 Left(_) => missing_lines += 1,
-                Right(s) => print!("{}", show_whitespace(s, diff_red, diff_ws_red)),
+                Right(s) => print!("{}", show_invisible(s, diff_red, diff_ws_red)),
                 Both(a, b) => {
                     let mut prev_deleted = false;
 
@@ -194,13 +192,13 @@ impl OutputStyle {
                                 let mut chars = text.chars();
                                 let first_char = chars.next().expect("diff chunk should not be empty");
                                 let rest = chars.as_str();
-                                print!("{}", show_whitespace(&first_char.to_string(), diff_red, diff_ws_red));
+                                print!("{}", show_invisible(&first_char.to_string(), diff_red, diff_ws_red));
                                 if !rest.is_empty() {
-                                    print!("{}", show_whitespace(rest, diff_green, diff_ws_green));
+                                    print!("{}", show_invisible(rest, diff_green, diff_ws_green));
                                 }
                             }
-                            Equal(text) => print!("{}", show_whitespace(text, diff_green, diff_ws_green)),
-                            Insert(text) => print!("{}", show_whitespace(text, diff_red, diff_ws_red)),
+                            Equal(text) => print!("{}", show_invisible(text, diff_green, diff_ws_green)),
+                            Insert(text) => print!("{}", show_invisible(text, diff_red, diff_ws_red)),
                             Delete(_) => {}
                         }
 
