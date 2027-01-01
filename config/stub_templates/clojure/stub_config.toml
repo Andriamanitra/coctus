@@ -1,11 +1,3 @@
-# Stubs are formatted like cljfmt. `()` marks where to write code in empty bodies.
-# CodinGame needs the namespace and -main: it does not run top-level code.
-# println flushes by default (see *flush-on-newline*), so CodinGame's `output` helper,
-# which only adds a (flush), is left out.
-# To run a solution locally:
-#   bb --classpath . -m Solution    (the file must be named Solution.clj)
-#   bb --init sol.clj -m Solution   (any file name)
-
 name = "clojure"
 source_file_ext = "clj"
 
@@ -25,11 +17,11 @@ reserved_words = [
   "conj", "print", "println", "when", "or", "with-open", "cond", "vec", "for",
   "partition", "assoc", "into", "str", "nth", "merge", "into-array",
   "require", "while", "and", "defn", "list", "name", "strcat", "as", "ref",
-  "quote'", "condp", "import", "when-first", "inc", "dec", "doseq", "defmacro", "resolve",
+  "condp", "import", "when-first", "inc", "dec", "doseq", "defmacro", "resolve",
   "reify", "throw", "try", "catch", "new", "set", "type", "re-find",
   "letfn", "proxy", "remove", "deftype", "keys", "defrecord", "sort", "flush",
-  "mapv", "repeatedly", "deftype'", "identity", "get-in", "definline",
-  "class", "dec'", "defonce", "ref-set", "proxy-mappings", "assert", "assert-args",
+  "mapv", "repeatedly", "identity", "get-in", "definline",
+  "class", "defonce", "ref-set", "proxy-mappings", "assert", "assert-args",
   "defstruct", "throw-arity", "reduced",
   # Used by the templates
   "debug", "dotimes", "filter", "not-empty", "read-line",
