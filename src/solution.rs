@@ -81,10 +81,8 @@ pub fn run_testcase(testcase: &Testcase, run_command: &mut Command, timeout: &Du
 
     let exit_status = if timed_out {
         CommandExit::Timeout
-    } else if output.status.success() {
-        CommandExit::Ok
     } else {
-        CommandExit::Error
+        CommandExit::Finished(output.status)
     };
     TestResult::from_output(&testcase.test_out, output.stdout, output.stderr, exit_status)
 }

@@ -1,6 +1,7 @@
+use std::process::ExitStatus;
+
 pub enum CommandExit {
-    Ok,
-    Error,
+    Finished(ExitStatus),
     Timeout,
 }
 
@@ -21,7 +22,11 @@ pub enum TestResult {
     /// output.
     WrongOutput { stdout: String, stderr: String },
     /// Solution command encountered a runtime error (exited non-zero).
-    RuntimeError { stdout: String, stderr: String },
+    RuntimeError {
+        stdout: String,
+        stderr: String,
+        status: ExitStatus,
+    },
     /// Solution command timed out.
     Timeout { stdout: String, stderr: String },
 }
@@ -43,8 +48,12 @@ impl TestResult {
         match exit_status {
             _ if stdout == expected.trim_end() => TestResult::Success,
             CommandExit::Timeout => TestResult::Timeout { stdout, stderr },
-            CommandExit::Ok => TestResult::WrongOutput { stdout, stderr },
-            CommandExit::Error => TestResult::RuntimeError { stdout, stderr },
+            CommandExit::Finished(status) if status.success() => TestResult::WrongOutput { stdout, stderr },
+            CommandExit::Finished(status) => TestResult::RuntimeError {
+                stdout,
+                stderr,
+                status,
+            },
         }
     }
 
@@ -57,25 +66,38 @@ impl TestResult {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(unix)]
+    use std::os::unix::process::ExitStatusExt;
+    #[cfg(windows)]
+    use std::os::windows::process::ExitStatusExt;
+
     use super::*;
+
+    fn success() -> CommandExit {
+        CommandExit::Finished(ExitStatus::default())
+    }
+
+    fn failure() -> CommandExit {
+        CommandExit::Finished(ExitStatus::from_raw(1))
+    }
 
     #[test]
     fn test_testresult_success() {
-        let result = TestResult::from_output("123", "123".into(), vec![], CommandExit::Ok);
+        let result = TestResult::from_output("123", "123".into(), vec![], success());
         assert!(matches!(result, TestResult::Success));
     }
 
     #[test]
     fn test_testresult_success_with_trailing_whitespace() {
-        let result = TestResult::from_output("abc\n", "abc".into(), vec![], CommandExit::Ok);
+        let result = TestResult::from_output("abc\n", "abc".into(), vec![], success());
         assert!(matches!(result, TestResult::Success));
-        let result = TestResult::from_output("abc", "abc\r\n".into(), vec![], CommandExit::Ok);
+        let result = TestResult::from_output("abc", "abc\r\n".into(), vec![], success());
         assert!(matches!(result, TestResult::Success));
     }
 
     #[test]
     fn test_testresult_success_normalized_line_endings() {
-        let result = TestResult::from_output("a\nb\nc", "a\r\nb\r\nc".into(), vec![], CommandExit::Ok);
+        let result = TestResult::from_output("a\nb\nc", "a\r\nb\r\nc".into(), vec![], success());
         assert!(matches!(result, TestResult::Success));
     }
 
@@ -90,7 +112,7 @@ mod tests {
 
     #[test]
     fn test_testresult_success_on_runtime_error() {
-        let result = TestResult::from_output("123", "123".into(), vec![], CommandExit::Error);
+        let result = TestResult::from_output("123", "123".into(), vec![], failure());
         assert!(
             matches!(result, TestResult::Success),
             "TestResult should be `Success` when stdout is correct even if a runtime error occurred"
@@ -99,7 +121,7 @@ mod tests {
 
     #[test]
     fn test_testresult_wrong_output() {
-        let result = TestResult::from_output("x\ny\nz", "yyy".into(), "zzz".into(), CommandExit::Ok);
+        let result = TestResult::from_output("x\ny\nz", "yyy".into(), "zzz".into(), success());
         match result {
             TestResult::WrongOutput { stdout, stderr } => {
                 assert_eq!(stdout, "yyy");
@@ -123,9 +145,9 @@ mod tests {
 
     #[test]
     fn test_testresult_runtime_error() {
-        let result = TestResult::from_output("xxx", "yyy".into(), "zzz".into(), CommandExit::Error);
+        let result = TestResult::from_output("xxx", "yyy".into(), "zzz".into(), failure());
         match result {
-            TestResult::RuntimeError { stdout, stderr } => {
+            TestResult::RuntimeError { stdout, stderr, .. } => {
                 assert_eq!(stdout, "yyy");
                 assert_eq!(stderr, "zzz");
             }
