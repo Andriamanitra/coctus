@@ -36,6 +36,9 @@ impl TestResult {
         let stdout = String::from_utf8(stdout)
             .unwrap_or_default()
             .replace("\r\n", "\n")
+            .split('\0')
+            .next()
+            .unwrap_or_default()
             .trim_end()
             .to_string();
         let stderr = String::from_utf8(stderr).unwrap_or_default();
@@ -76,6 +79,12 @@ mod tests {
     #[test]
     fn test_testresult_success_normalized_line_endings() {
         let result = TestResult::from_output("a\nb\nc", "a\r\nb\r\nc".into(), vec![], CommandExit::Ok);
+        assert!(matches!(result, TestResult::Success));
+    }
+
+    #[test]
+    fn test_testresult_success_truncates_output_at_nul_byte() {
+        let result = TestResult::from_output("A", b"A\0B".to_vec(), vec![], CommandExit::Ok);
         assert!(matches!(result, TestResult::Success));
     }
 
