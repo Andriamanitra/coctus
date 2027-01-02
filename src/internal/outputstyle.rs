@@ -218,6 +218,22 @@ impl OutputStyle {
         }
     }
 
+    #[cfg(unix)]
+    fn print_exit_status(&self, status: &std::process::ExitStatus) {
+        use std::os::unix::process::ExitStatusExt;
+        let msg = match status.signal() {
+            Some(_) => format!("terminated by {status}"),
+            None => format!("exited with {status}"),
+        };
+        println!("{}", self.secondary_title.paint(msg));
+    }
+
+    #[cfg(not(unix))]
+    fn print_exit_status(&self, status: &std::process::ExitStatus) {
+        let msg = format!("exited with {status}");
+        println!("{}", self.secondary_title.paint(msg));
+    }
+
     pub fn print_result(&self, testcase: &Testcase, test_result: &TestResult) {
         let title = self.styled_testcase_title(testcase);
         match test_result {
@@ -240,8 +256,9 @@ impl OutputStyle {
                 stderr,
                 status,
             } => {
-                println!("{} {} - {}", self.error.paint("ERROR"), title, status);
+                println!("{} {}", self.error.paint("ERROR"), title);
                 self.print_failure(testcase, stdout, stderr);
+                self.print_exit_status(status);
             }
 
             TestResult::Timeout { stdout, stderr } => {
