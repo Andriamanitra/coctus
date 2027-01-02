@@ -38,12 +38,8 @@ impl TestResult {
         stderr: Vec<u8>,
         exit_status: CommandExit,
     ) -> Self {
-        let stdout = String::from_utf8(stdout)
-            .unwrap_or_default()
-            .replace("\r\n", "\n")
-            .trim_end()
-            .to_string();
-        let stderr = String::from_utf8(stderr).unwrap_or_default();
+        let stdout = String::from_utf8_lossy(&stdout).replace("\r\n", "\n").trim_end().to_string();
+        let stderr = String::from_utf8_lossy(&stderr).to_string();
 
         match exit_status {
             _ if stdout == expected.trim_end() => TestResult::Success,
@@ -129,6 +125,12 @@ mod tests {
             }
             other => panic!("expected TestResult::WrongOutput but found {:?}", other),
         }
+    }
+
+    #[test]
+    fn test_testresult_invalid_utf8() {
+        let result = TestResult::from_output("", b"a\xff".into(), vec![], CommandExit::Ok);
+        assert!(matches!(result, TestResult::WrongOutput { stdout, .. } if stdout == "a\u{FFFD}"));
     }
 
     #[test]
